@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: codereview-backend
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+      - key: DATABASE_URL
+        value: sqlite:////app/codereview.db
+      - key: OPENAI_API_KEY
+        sync: false   # set this manually in the Render dashboard — leave
+                       # unset to run with static analysis only (no AI review)
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: MAX_FILES_PER_SUBMISSION
+        value: "10"
+
+# NOTE: same caveat as any Render free-plan Docker service — the
+# filesystem (and this SQLite DB) is wiped on restart/redeploy. Fine for
+# demoing; point DATABASE_URL at a real Postgres instance for anything
+# that needs to keep review history long-term.
